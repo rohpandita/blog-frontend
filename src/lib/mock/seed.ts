@@ -189,7 +189,6 @@ export function seed(): Db {
       { followerId: 3, authorId: 1 },
       { followerId: 4, authorId: 5 },
     ],
-    sessions: new Map(),
     nextId: 1000,
   };
 }

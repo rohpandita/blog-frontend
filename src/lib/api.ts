@@ -59,19 +59,18 @@ export const login = (email: string, password: string) =>
   request("login", (): LoginResponse => {
     const user = db.users.find((u) => u.email === email.toLowerCase() && u.password === password);
     if (!user) throw new ApiError(401, "Invalid credentials");
-    const access_token = crypto.randomUUID();
-    db.sessions.set(access_token, user.id);
-    return { access_token, user: { id: user.id, username: user.username, email: user.email } };
+    return { access_token: `mock.${user.id}`, user: { id: user.id, username: user.username, email: user.email } };
   });
 
-/** With the backend: verify the JWT, then GET /users/:sub */
+/**
+ * With the backend: verify the JWT, then GET /users/:sub
+ *
+ * The mock token is unsigned and only names a demo account, so that any serverless instance can
+ * read it. It protects nothing and must be replaced by the backend's signed JWT.
+ */
 export async function getSessionUser(token: string): Promise<User | null> {
-  const userId = db.sessions.get(token);
-  return userId === undefined ? null : findUser(userId);
-}
-
-export async function endSession(token: string) {
-  db.sessions.delete(token);
+  const id = /^mock\.(\d+)$/.exec(token)?.[1];
+  return id && db.users.some((u) => u.id === Number(id)) ? findUser(Number(id)) : null;
 }
 
 // ---- Users ----

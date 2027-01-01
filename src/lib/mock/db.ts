@@ -28,7 +28,6 @@ export type Db = {
   comments: CommentRow[];
   favourites: { userId: number; articleId: number }[];
   follows: { followerId: number; authorId: number }[];
-  sessions: Map<string, number>;
   nextId: number;
 };
 

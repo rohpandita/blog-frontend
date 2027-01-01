@@ -37,8 +37,5 @@ export async function startSession(token: string) {
 }
 
 export async function clearSession() {
-  const jar = await cookies();
-  const token = jar.get(COOKIE)?.value;
-  if (token) await api.endSession(token);
-  jar.delete(COOKIE);
+  (await cookies()).delete(COOKIE);
 }

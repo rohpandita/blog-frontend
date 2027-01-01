@@ -1,38 +1,129 @@
-# Blog frontend
+<h1 align="center">🖋️ Inkwell — Blog Frontend</h1>
 
-Next.js 16 (App Router, Cache Components) and Tailwind CSS 4. It runs on mock data until the NestJS API ([blog-page](https://github.com/rohpandita/blog-page)) is connected.
+<p align="center">
+  The frontend for a blogging platform, built with <b>Next.js 16</b>, <b>React 19</b> and <b>Tailwind CSS 4</b>.
+</p>
+
+<p align="center">
+  <a href="https://blog-frontend-nine-pi.vercel.app"><b>🚀 Live demo: blog-frontend-nine-pi.vercel.app</b></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" />
+</p>
+
+![Home page with a featured post, topics and writers](docs/home.jpg)
+
+> 🚧 **Work in progress.** The app runs on mock data for now. The API it is designed for is in [blog-page](https://github.com/rohpandita/blog-page) (NestJS, PostgreSQL, Redis).
+
+---
+
+## ✨ Features
+
+- 📰 **Read posts.** A featured story and card grid, filtered by topic or by the writers you follow
+- ✍️ **Add and delete posts.** A validated editor, and a confirmation before anything is deleted
+- ❤️ **Like, comment and follow.** Changes appear instantly and roll back if the server rejects them
+- 🔐 **Sign in.** Actions that need an account send you to sign in, then back to where you were
+- 🎨 **Generated cover art.** Each post gets its own geometric SVG, coloured by topic
+- 🌗 **Light and dark mode**, following the system setting, on phone and desktop
+
+![A post page](docs/post.jpg)
+
+## 🔑 Trying the demo
+
+Open the [sign-in page](https://blog-frontend-nine-pi.vercel.app/login), choose **Fill in the demo account**, then sign in.
+
+The demo has no database. Changes live in server memory, so new posts, likes and comments are temporary and can disappear at any time.
+
+---
+
+## ⚙️ How it uses Next.js
+
+| Feature | Where it's used |
+|---|---|
+| **Suspense streaming** | The page frame is prerendered. Posts, comments and account details stream in separately |
+| **Skeletons** | Each Suspense boundary has a skeleton shaped like the content it replaces |
+| **Error boundaries** | `catchError` contains a failure to one section. `error.tsx` and `global-error.tsx` cover the rest |
+| **Dynamic routes** | `/posts/[slug]` and `/authors/[id]` |
+| **Server Components** | The default. Only interactive parts, such as the like button, ship JavaScript |
+| **Server Functions** | Every change goes through one, which checks the session and its input |
+| **Caching** | Reads use `use cache` with tags, which are refreshed after each change |
+| **Partial prefetching** | A post's cached content is fetched before you click its card |
+
+## 🗺️ Pages
+
+| Route | Page |
+|---|---|
+| `/` | All posts, with `?tag=` and `?feed=following` filters |
+| `/posts/[slug]` | One post and its comments |
+| `/posts/new` | Add a post (signed in only) |
+| `/authors/[id]` | A writer's profile and posts |
+| `/login` | Sign in |
+
+---
+
+## 🚀 Getting started
+
+You need Node.js 20.9 or newer and Yarn.
 
 ```bash
-yarn dev      # http://localhost:3001 (the API uses 3000)
-yarn build && yarn start
+git clone https://github.com/rohpandita/blog-frontend.git
+cd blog-frontend
+yarn install
+yarn dev
 ```
 
-Use "Fill in the demo account" on the login page. Mock data lives in memory and resets when the server restarts.
+Open http://localhost:3001. Port 3000 is left free for the API.
 
-## Where things are
+| Command | What it does |
+|---|---|
+| `yarn dev` | Start the development server |
+| `yarn build` | Build for production |
+| `yarn start` | Serve the production build |
+| `yarn lint` | Run ESLint |
 
-| Path | What it does |
-| --- | --- |
-| `src/lib/api.ts` | The only file that knows the backend is mocked |
-| `src/lib/data.ts` | Cached reads (`use cache`) and their cache tags |
-| `src/lib/session.ts` | httpOnly session cookie, `getViewer`, `requireViewer` |
-| `src/actions/` | Server Functions: login, like, comment, follow, add, delete |
-| `src/components/cover.tsx` | Generated cover art, coloured by topic (`src/lib/palette.ts`) |
-| `src/components/skeletons.tsx` | Suspense fallbacks |
-| `src/components/ui/error-boundary.tsx` | Section-level error boundary |
+### Optional settings
 
-## Seeing loading and error states
+No environment variables are required. These two go in `.env.local` and help you see loading and error states:
 
-Set these in `.env.local`:
+| Variable | Effect |
+|---|---|
+| `MOCK_LATENCY_MS=3000` | Delays every mock API call (default `700`) |
+| `MOCK_FAIL=getComments` | Makes the named functions in `src/lib/api.ts` throw |
 
-```bash
-MOCK_LATENCY_MS=3000     # slow every API call
-MOCK_FAIL=getComments    # make named functions in api.ts throw
+## 📁 Project structure
+
+```
+src/
+├── actions/          Server Functions: sign in, like, comment, follow, add, delete
+├── app/
+│   ├── (auth)/       Sign-in page
+│   └── (site)/       Home, posts and authors
+├── components/       Cards, forms, cover art and skeletons
+│   └── ui/           Buttons, icons, toast, error boundary
+└── lib/
+    ├── api.ts        Mock API, the only file to replace when connecting the backend
+    ├── data.ts       Cached reads and cache tags
+    ├── session.ts    Session cookie
+    └── mock/         Sample data
 ```
 
-## Connecting the backend
+---
 
-Replace the function bodies in `src/lib/api.ts` with `fetch` calls; each one names its endpoint. Write calls will also need the JWT from the session cookie.
+## 🔌 Connecting the backend
 
-Not in the backend yet: follow/unfollow, follower counts, and like/comment totals.
-`DELETE /articles/:id` only allows the author, while this UI shows Delete on every post.
+Each function in `src/lib/api.ts` names the endpoint it stands in for. Replace its body with a `fetch` call and send the JWT from the session cookie with requests that need it. The mock session token is unsigned, so it must be replaced before the app holds real accounts.
+
+Still needed in the API:
+
+- [ ] Follow and unfollow, and follower counts
+- [ ] Like and comment totals for each post
+- [ ] A decision on deleting: the API only lets the author delete a post, while the mock lets any signed-in user do it
+
+## 👤 Author
+
+**Rohit Pandita** · [GitHub](https://github.com/rohpandita)
