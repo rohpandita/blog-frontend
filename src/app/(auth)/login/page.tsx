@@ -5,12 +5,13 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Cover } from "@/components/cover";
 import { LoginForm } from "@/components/login-form";
+import { Logo } from "@/components/logo";
 import { Bone } from "@/components/skeletons";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { getPosts } from "@/lib/data";
 import { DEMO_EMAIL, DEMO_PASSWORD } from "@/lib/mock/seed";
 import { getViewer } from "@/lib/session";
-import { postHref, safePath, SITE_NAME } from "@/lib/utils";
+import { postHref, safePath } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -20,9 +21,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <main className="flex flex-col px-5 py-8 sm:px-12">
-        <Link href="/" className="font-display text-2xl font-extrabold tracking-tight">
-          {SITE_NAME}
-        </Link>
+        <Logo className="self-start" />
         <div className="m-auto w-full max-w-sm py-12">
           <h1 className="text-5xl font-extrabold tracking-tight">Sign in</h1>
           <p className="mt-3 mb-8 text-muted">Write posts, leave comments and follow other writers.</p>

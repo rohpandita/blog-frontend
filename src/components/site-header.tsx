@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "@/actions/auth";
 import { getViewer } from "@/lib/session";
-import { authorHref, SITE_NAME } from "@/lib/utils";
+import { authorHref } from "@/lib/utils";
+import { Logo } from "./logo";
 import { Bone } from "./skeletons";
 import { Avatar } from "./ui/avatar";
 import { button } from "./ui/button";
@@ -12,12 +13,10 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-paper/80 backdrop-blur-lg">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-5 sm:gap-3">
-        <Link href="/" className="mr-auto font-display text-xl font-extrabold sm:text-2xl tracking-tight transition-colors hover:text-accent">
-          {SITE_NAME}
-        </Link>
-        <Link href="/posts/new" className={button()}>
+        <Logo className="mr-auto" />
+        <Link href="/posts/new" className={`${button()} max-sm:w-10 max-sm:px-0`}>
           <PlusIcon />
-          Add post
+          <span className="max-sm:sr-only">Add post</span>
         </Link>
         <Suspense fallback={<Bone className="h-10 w-24 rounded-full" />}>
           <Account />
