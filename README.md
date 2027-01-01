@@ -20,6 +20,21 @@
 
 > 🚧 **Work in progress.** The app runs on mock data for now. The API it is designed for is in [blog-page](https://github.com/rohpandita/blog-page) (NestJS, PostgreSQL, Redis).
 
+## 📚 Contents
+
+- [Features](#-features)
+- [Trying the demo](#-trying-the-demo)
+- [Tech stack](#-tech-stack)
+- [How it uses Next.js](#-how-it-uses-nextjs)
+- [How data flows](#-how-data-flows)
+- [Pages](#-pages)
+- [Design](#-design)
+- [Getting started](#-getting-started)
+- [Project structure](#-project-structure)
+- [Deployment](#-deployment)
+- [Connecting the backend](#-connecting-the-backend)
+- [Author](#-author)
+
 ---
 
 ## ✨ Features
@@ -41,7 +56,19 @@ The demo has no database. Changes live in server memory, so new posts, likes and
 
 ---
 
-## ⚙️ How it uses Next.js
+## 🧰 Tech stack
+
+| Category | Technology |
+|---|---|
+| **Framework** | [Next.js](https://nextjs.org/) 16 (App Router, Cache Components, Turbopack) |
+| **UI library** | React 19 |
+| **Language** | TypeScript |
+| **Styling** | Tailwind CSS 4 |
+| **Fonts** | Bricolage Grotesque, Hanken Grotesk and Source Serif 4, through `next/font` |
+| **Linting** | ESLint with the Next.js rules |
+| **Hosting** | Vercel |
+
+## ⚡ How it uses Next.js
 
 | Feature | Where it's used |
 |---|---|
@@ -54,7 +81,23 @@ The demo has no database. Changes live in server memory, so new posts, likes and
 | **Caching** | Reads use `use cache` with tags, which are refreshed after each change |
 | **Partial prefetching** | A post's cached content is fetched before you click its card |
 
-## 🗺️ Pages
+## 🔄 How data flows
+
+```mermaid
+flowchart LR
+    Page["Server Component"] -->|reads| Data["data.ts (use cache)"]
+    Data --> Api["api.ts (mock API)"]
+    Button["Client Component"] -->|calls| Action["Server Function"]
+    Action -->|writes| Api
+    Action -->|refreshes cache tags| Data
+```
+
+1. A page reads posts through cached functions in `data.ts`.
+2. A click, such as a like, updates the button straight away and calls a Server Function.
+3. The Server Function checks the session, saves the change and refreshes the affected cache tags.
+4. Next.js sends back the updated page. If the save failed, the button returns to its earlier state.
+
+## 🧭 Pages
 
 | Route | Page |
 |---|---|
@@ -63,6 +106,13 @@ The demo has no database. Changes live in server memory, so new posts, likes and
 | `/posts/new` | Add a post (signed in only) |
 | `/authors/[id]` | A writer's profile and posts |
 | `/login` | Sign in |
+
+## 🎨 Design
+
+- **Cover art** is drawn as SVG from each post's id, so a post always has the same artwork and no image is downloaded
+- **Topic colours** are shared by the topic's label and the covers of its posts
+- **Skeletons** copy the layout they stand in for, to keep the page steady while it loads
+- **Accessibility:** labelled controls, visible keyboard focus, and card, loading and logo motion that respects the reduced-motion setting
 
 ---
 
@@ -109,8 +159,13 @@ src/
     ├── api.ts        Mock API, the only file to replace when connecting the backend
     ├── data.ts       Cached reads and cache tags
     ├── session.ts    Session cookie
+    ├── palette.ts    Topic and avatar colours
     └── mock/         Sample data
 ```
+
+## 🌍 Deployment
+
+The site is hosted on Vercel at **[blog-frontend-nine-pi.vercel.app](https://blog-frontend-nine-pi.vercel.app)**. Every push to `main` deploys automatically, and no environment variables are needed.
 
 ---
 
