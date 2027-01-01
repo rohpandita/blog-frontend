@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --paper: #f5f8f6;
+  --surface: #ffffff;
+  --ink: #15201b;
+  --muted: #586660;
+  --line: #dfe5e1;
+  --accent: #0e6a4c;
+  --on-accent: #ffffff;
+  --accent-soft: #e3f0ea;
+  --danger: #b3261e;
+  --on-danger: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #101513;
+    --surface: #171e1b;
+    --ink: #e8eeea;
+    --muted: #9ba9a2;
+    --line: #2a3430;
+    --accent: #63cba3;
+    --on-accent: #07241a;
+    --accent-soft: #19332a;
+    --danger: #ff8a80;
+    --on-danger: #3a0905;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+  --font-display: var(--font-bricolage), var(--font-hanken), sans-serif;
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@layer base {
+  h1,
+  h2 {
+    @apply font-display;
+  }
+  ::selection {
+    @apply bg-accent text-on-accent;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  button:not(:disabled) {
+    @apply cursor-pointer;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
